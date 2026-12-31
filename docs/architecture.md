@@ -121,9 +121,9 @@ sequenceDiagram
 - **Decision**: All financial amounts in calculations use Python's `decimal.Decimal` with explicit `ROUND_HALF_UP` rounding.
 - **Rationale**: Standard IEEE 754 floating-point arithmetic introduces cumulative representation errors (e.g. `0.1 + 0.2 != 0.3`) unacceptable in fintech ledgers and loan schedules.
 
-### TDR-002: Dual-Mode Database Strategy (SQLite Dev / PostgreSQL pgvector Prod)
-- **Decision**: SQLAlchemy ORM with universal JSON embedding storage in development and pgvector compatibility in production Docker Compose.
-- **Rationale**: Allows 100% friction-free local execution without requiring a Docker daemon to be running, while fully supporting cloud PostgreSQL with pgvector for production deployments.
+### TDR-002: Dual-Mode Database Strategy (SQLite Dev / PostgreSQL Prod)
+- **Decision**: SQLAlchemy ORM with JSON embedding storage across SQLite and PostgreSQL.
+- **Rationale**: Allows local execution without a Docker daemon and supports hosted PostgreSQL without requiring a vector extension.
 
 ### TDR-003: Deterministic Request Routing Before Model Invocation
 - **Decision**: Classify intent using regex patterns and deterministic heuristics before calling expensive LLMs.

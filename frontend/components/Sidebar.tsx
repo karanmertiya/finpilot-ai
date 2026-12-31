@@ -73,7 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
           <span>FDE System Verified</span>
         </div>
         <p className="text-[11px] text-slate-400 leading-relaxed">
-          Deterministic arithmetic, tenant isolation, pgvector RAG, and prompt injection filters active.
+          Deterministic arithmetic, tenant isolation, document retrieval, and prompt injection filters active.
         </p>
       </div>
     </aside>

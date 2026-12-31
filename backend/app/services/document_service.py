@@ -4,6 +4,7 @@ import csv
 import io
 import math
 import json
+import zlib
 from typing import List, Dict, Any, Optional, Tuple
 from pypdf import PdfReader
 from sqlalchemy.orm import Session
@@ -37,12 +38,12 @@ class LocalEmbeddingEngine:
         
         # Word and character 3-gram hashing into vector dimensions
         for w in words:
-            h = abs(hash(w)) % cls.DIM
+            h = zlib.crc32(w.encode("utf-8")) % cls.DIM
             vec[h] += 2.0
             if len(w) >= 3:
                 for i in range(len(w) - 2):
                     sub = w[i:i+3]
-                    h_sub = abs(hash(sub)) % cls.DIM
+                    h_sub = zlib.crc32(sub.encode("utf-8")) % cls.DIM
                     vec[h_sub] += 0.5
 
         # L2 normalize
@@ -112,6 +113,8 @@ class DocumentService:
         chunk_overlap: int = 100
     ) -> List[Dict[str, Any]]:
         """Splits page texts into chunks with sliding-window overlap while tracking page numbers."""
+        if chunk_size <= 0 or chunk_overlap < 0 or chunk_overlap >= chunk_size:
+            raise ValueError("chunk_overlap must be nonnegative and smaller than chunk_size")
         chunks = []
         chunk_idx = 0
         
@@ -232,7 +235,14 @@ class DocumentService:
         scored_results = []
         for chunk, filename in chunks:
             if chunk.embedding:
-                cos_score = cosine_similarity(query_emb, chunk.embedding)
+                # Older local vectors used Python's process-randomized hash.
+                # Recompute them from stored text so existing documents remain searchable.
+                embedding = (
+                    LocalEmbeddingEngine.get_embedding(chunk.content)
+                    if settings.EMBEDDING_PROVIDER == "local"
+                    else chunk.embedding
+                )
+                cos_score = cosine_similarity(query_emb, embedding)
                 
                 # Lexical overlap
                 d_words = set(re.findall(r'\b\w+\b', chunk.content.lower()))

@@ -1,4 +1,8 @@
 const getApiBaseUrl = (): string => {
+  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
+  if (configuredUrl) {
+    return configuredUrl;
+  }
   if (typeof window !== 'undefined') {
     // Under HTTPS (production domain behind Caddy TLS), use unified reverse proxy path
     if (window.location.protocol === 'https:') {
@@ -8,9 +12,6 @@ const getApiBaseUrl = (): string => {
     if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
       return `http://${hostname}:8000/api/v1`;
     }
-  }
-  if (process.env.NEXT_PUBLIC_API_URL && !process.env.NEXT_PUBLIC_API_URL.includes('localhost')) {
-    return process.env.NEXT_PUBLIC_API_URL;
   }
   return 'http://localhost:8000/api/v1';
 };
@@ -47,11 +48,13 @@ class ApiService {
     if (!tok) {
       // 1-click auto demo login
       const res = await fetch(`${this.baseUrl}/auth/demo-login`, { method: 'POST' });
-      if (res.ok) {
-        const data = await res.json();
-        this.setToken(data.access_token);
-        tok = data.access_token;
+      if (!res.ok) {
+        const detail = await res.text();
+        throw new Error(`FinPilot demo sign-in failed (${res.status}). Check the API URL and database setup. ${detail}`);
       }
+      const data = await res.json();
+      this.setToken(data.access_token);
+      tok = data.access_token;
     }
     return tok || '';
   }

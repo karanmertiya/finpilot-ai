@@ -1,7 +1,8 @@
-import os
-from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
+from typing import List
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
+
+DEV_SECRET_KEY = "finpilot-local-dev-secret-change-before-production"
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "FinPilot AI"
@@ -10,7 +11,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
 
     # Security
-    SECRET_KEY: str = "finpilot-insecure-dev-secret-key-32chars-minimum-prod-override!"
+    SECRET_KEY: str = DEV_SECRET_KEY
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day
     ALGORITHM: str = "HS256"
 
@@ -49,5 +50,21 @@ class Settings(BaseSettings):
         case_sensitive = True
         env_file = ".env"
         extra = "ignore"
+
+    @model_validator(mode="after")
+    def validate_production_settings(self):
+        if self.APP_ENV.lower() not in {"prod", "production"}:
+            return self
+
+        if self.DEBUG:
+            raise ValueError("DEBUG must be false when APP_ENV is production.")
+        if len(self.SECRET_KEY) < 32 or self.SECRET_KEY == DEV_SECRET_KEY:
+            raise ValueError("Set SECRET_KEY to a unique random value of at least 32 characters in production.")
+        if self.DATABASE_URL.lower().startswith("sqlite"):
+            raise ValueError("Production requires a persistent PostgreSQL DATABASE_URL.")
+        if not self.CORS_ORIGINS or "*" in self.CORS_ORIGINS:
+            raise ValueError("Production CORS_ORIGINS must list the frontend origins; wildcard origins are not allowed.")
+
+        return self
 
 settings = Settings()

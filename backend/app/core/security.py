@@ -40,7 +40,7 @@ def decode_access_token(token: str) -> Optional[str]:
     """Decodes and validates a JWT token, returning the subject (user_id)."""
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        user_id: str = payload.get("sub")
-        return user_id
-    except (jwt.PyJWTError, ValidationError, Exception):
+        user_id = payload.get("sub")
+        return user_id if isinstance(user_id, str) and user_id else None
+    except (jwt.PyJWTError, TypeError, ValueError):
         return None
