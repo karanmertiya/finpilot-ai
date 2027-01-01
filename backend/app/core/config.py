@@ -19,10 +19,11 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./finpilot.db"
 
     # AI Configuration
-    LLM_PROVIDER: str = "gemini"  # gemini, openai, anthropic, mock
+    LLM_PROVIDER: str = "gemini"  # gemini, openai, groq, anthropic, mock
     LLM_MODEL: str = "gemini-2.5-flash"
     GEMINI_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
+    GROQ_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
 
     # Embeddings

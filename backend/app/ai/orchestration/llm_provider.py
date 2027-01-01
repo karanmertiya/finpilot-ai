@@ -44,12 +44,13 @@ class GeminiProvider(BaseLLMProvider):
             return f"Error communicating with Gemini provider: {str(e)}"
 
 class OpenAIProvider(BaseLLMProvider):
-    def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
+    def __init__(self, api_key: str, model: str = "gpt-4o-mini", base_url: str = "https://api.openai.com/v1/chat/completions"):
         self.api_key = api_key
         self.model = model
+        self.base_url = base_url
 
     def generate(self, system_prompt: str, user_prompt: str, tools_data: Optional[Dict[str, Any]] = None) -> str:
-        url = "https://api.openai.com/v1/chat/completions"
+        url = self.base_url
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
         
         sys_content = system_prompt
@@ -168,6 +169,13 @@ class DeterministicFallbackProvider(BaseLLMProvider):
         return f"Here is the verified data for your query:\n\n```json\n{result}\n```"
 
 def get_llm_provider() -> BaseLLMProvider:
+    if settings.LLM_PROVIDER == "groq" and settings.GROQ_API_KEY:
+        model = settings.LLM_MODEL if settings.LLM_MODEL != "gemini-2.5-flash" else "llama-3.3-70b-versatile"
+        return OpenAIProvider(
+            api_key=settings.GROQ_API_KEY,
+            model=model,
+            base_url="https://api.groq.com/openai/v1/chat/completions",
+        )
     if settings.LLM_PROVIDER == "gemini" and settings.GEMINI_API_KEY:
         return GeminiProvider(api_key=settings.GEMINI_API_KEY, model=settings.LLM_MODEL)
     elif settings.LLM_PROVIDER == "openai" and settings.OPENAI_API_KEY:
