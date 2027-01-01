@@ -20,7 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCalculator, apiHealthy }) 
           <div className="flex items-center gap-2">
             <span className="font-bold text-lg tracking-tight text-white">FinPilot <span className="text-teal-400">AI</span></span>
             <span className="px-2 py-0.5 text-[10px] font-semibold bg-teal-950/80 text-teal-300 border border-teal-800/60 rounded-full">
-              FDE PORTFOLIO
+              Financial Copilot
             </span>
           </div>
           <p className="text-xs text-slate-400">Personal Financial Intelligence Copilot</p>
@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCalculator, apiHealthy }) 
         {/* Backend health status */}
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-xs">
           <span className={`w-2 h-2 rounded-full ${apiHealthy ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}`} />
-          <span className="text-slate-400 hidden sm:inline">{apiHealthy ? 'API Online' : 'Connecting...'}</span>
+          <span className="text-slate-400 hidden sm:inline">{apiHealthy ? 'API Online' : 'Waking the server...'}</span>
         </div>
 
         {/* Quick Calculator Modal */}

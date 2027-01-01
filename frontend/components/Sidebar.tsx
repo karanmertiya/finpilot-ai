@@ -70,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
       <div className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800/80 mt-6">
         <div className="flex items-center gap-2 mb-1.5 text-xs font-semibold text-slate-300">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>FDE System Verified</span>
+          <span>System Safeguards</span>
         </div>
         <p className="text-[11px] text-slate-400 leading-relaxed">
           Deterministic arithmetic, tenant isolation, document retrieval, and prompt injection filters active.
