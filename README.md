@@ -142,3 +142,5 @@ python backend/app/ai/evaluation/runner.py
 - **Frontend:** https://finpilot-ai-6un5.onrender.com
 - **Backend Health:** https://finpilot-api-8yiu.onrender.com/api/v1/health
 - *Note: Hosted on Render free tier—first load may take ~30–60s while the server wakes up.*
+
+![FinPilot AI Live Demo](demo.gif)
