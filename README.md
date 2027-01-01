@@ -135,3 +135,10 @@ python backend/app/ai/evaluation/runner.py
 - [Production Deployment & Cloud Hosting Guide](docs/deployment.md)
 - [5–7 Minute Technical Interview Demo Script](docs/demo-script.md)
 - [15 Hard Technical Interview Questions & Answers](docs/interview-prep.md)
+
+
+## Live Demo
+
+- **Frontend:** https://finpilot-ai-6un5.onrender.com
+- **Backend Health:** https://finpilot-api-8yiu.onrender.com/api/v1/health
+- *Note: Hosted on Render free tier—first load may take ~30–60s while the server wakes up.*
